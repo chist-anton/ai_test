@@ -1,0 +1,16 @@
+[Unit]
+Description=Offline AI Companion Cognitive Node
+After=network.target sound.target vision-node.service
+Wants=vision-node.service
+
+[Service]
+Type=simple
+User=antony
+WorkingDirectory=/home/antony/offline-ai-companion-mvp
+Environment=PYTHONPATH=/home/antony/offline-ai-companion-mvp
+ExecStart=/home/antony/offline-ai-companion-mvp/.venv/bin/python -m src.cognitive.main
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

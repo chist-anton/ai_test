@@ -1,0 +1,15 @@
+[Unit]
+Description=Offline AI Companion Vision Node
+After=network.target
+
+[Service]
+Type=simple
+User=antony
+WorkingDirectory=/home/antony/offline-ai-companion-mvp
+Environment=PYTHONPATH=/home/antony/offline-ai-companion-mvp
+ExecStart=/home/antony/offline-ai-companion-mvp/.venv/bin/python -m src.vision.main
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+numpy
+opencv-python
+pyzmq
+python-dotenv
+pydantic
+pyyaml
+sounddevice
+openwakeword
+silero-vad
+webrtcvad
+llama-cpp-python
+setuptools<82  # pkg_resources removed in 82; webrtcvad needs it
