@@ -1,0 +1,16 @@
+[Unit]
+Description=Offline AI Companion Models Upload Service
+After=network.target
+
+[Service]
+Type=simple
+User=antony
+WorkingDirectory=/home/antony/offline-ai-companion-mvp
+Environment=PYTHONPATH=/home/antony/offline-ai-companion-mvp
+Environment=MODELS_SERVICE_PORT=8765
+ExecStart=/home/antony/offline-ai-companion-mvp/.venv/bin/uvicorn src.models_service.main:app --host 0.0.0.0 --port 8765
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

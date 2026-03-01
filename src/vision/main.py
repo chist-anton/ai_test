@@ -6,7 +6,7 @@ import signal
 import time
 
 from src.common import load_config, make_pub, monotonic_ms, publish_json
-from src.vision.camera import CameraSource, MockCameraSource
+from src.vision.camera import MockCameraSource, create_camera_source
 from src.vision.hailo_detector import HailoDetector
 
 LOG = logging.getLogger("vision-node")
@@ -42,7 +42,7 @@ def run() -> None:
             _fps=cfg.vision.camera_fps,
         )
     else:
-        cam = CameraSource(
+        cam = create_camera_source(
             device=cfg.vision.camera_device,
             width=cfg.vision.camera_width,
             height=cfg.vision.camera_height,
