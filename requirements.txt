@@ -10,3 +10,6 @@ silero-vad
 webrtcvad
 llama-cpp-python
 setuptools<82  # pkg_resources removed in 82; webrtcvad needs it
+fastapi
+uvicorn[standard]
+python-multipart

@@ -57,10 +57,35 @@ class AppConfig(BaseModel):
     tts: TtsConfig = Field(default_factory=TtsConfig)
 
 
+def _project_root() -> Path:
+    return Path(__file__).resolve().parents[1].parent
+
+
+def _model_from_config(config_key: str) -> str | None:
+    """Read model path from models_config.json if present."""
+    cfg_path = _project_root() / "models_config.json"
+    if not cfg_path.exists():
+        return None
+    try:
+        import json
+        data = json.loads(cfg_path.read_text())
+        if config_key in data and data[config_key]:
+            return data[config_key]
+    except (json.JSONDecodeError, OSError):
+        pass
+    return None
+
+
 def load_config() -> AppConfig:
     env_path = Path(".env")
     if env_path.exists():
         load_dotenv(env_path)
+
+    def _model_path(config_key: str, env_var: str, default: str) -> str:
+        v = _model_from_config(config_key)
+        if v:
+            return v
+        return os.getenv(env_var) or default
 
     return AppConfig(
         log_level=os.getenv("LOG_LEVEL", "INFO"),
@@ -73,7 +98,7 @@ def load_config() -> AppConfig:
             camera_height=int(os.getenv("CAMERA_HEIGHT", "720")),
             camera_fps=int(os.getenv("CAMERA_FPS", "15")),
             publish_hz=int(os.getenv("VISION_PUBLISH_HZ", "1")),
-            hailo_hef_path=os.getenv("HAILO_HEF_PATH", "/home/antony/models/yolov8n.hef"),
+            hailo_hef_path=_model_path("vision_hef", "HAILO_HEF_PATH", "/home/antony/models/yolov8n.hef"),
             confidence=float(os.getenv("VISION_CONFIDENCE", "0.35")),
         ),
         audio=AudioConfig(
@@ -88,10 +113,10 @@ def load_config() -> AppConfig:
         ),
         stt=SttConfig(
             whisper_bin=os.getenv("WHISPER_BIN", "/home/antony/whisper.cpp/build/bin/whisper-cli"),
-            whisper_model=os.getenv("WHISPER_MODEL", "/home/antony/models/ggml-tiny.en.bin"),
+            whisper_model=_model_path("stt_whisper", "WHISPER_MODEL", "/home/antony/models/ggml-tiny.en.bin"),
         ),
         llm=LlmConfig(
-            model_path=os.getenv("LLM_MODEL_PATH", "/home/antony/models/model.gguf"),
+            model_path=_model_path("llm_gguf", "LLM_MODEL_PATH", "/home/antony/models/model.gguf"),
             ctx_size=int(os.getenv("LLM_CTX_SIZE", "2048")),
             max_tokens=int(os.getenv("LLM_MAX_TOKENS", "96")),
             threads=int(os.getenv("LLM_THREADS", "4")),
@@ -99,7 +124,7 @@ def load_config() -> AppConfig:
         ),
         tts=TtsConfig(
             piper_bin=os.getenv("PIPER_BIN", "/usr/local/bin/piper"),
-            piper_model=os.getenv("PIPER_MODEL", "/home/antony/models/voice.onnx"),
+            piper_model=_model_path("tts_onnx", "PIPER_MODEL", "/home/antony/models/voice.onnx"),
             alsa_play_cmd=os.getenv("ALSA_PLAY_CMD", "aplay -q"),
         ),
     )

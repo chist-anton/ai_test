@@ -4,3 +4,6 @@ __pycache__/
 .env
 *.wav
 logs/
+.stand.pids
+models_config.json
+models_upload/

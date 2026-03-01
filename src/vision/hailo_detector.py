@@ -28,10 +28,12 @@ class HailoDetector:
 
         try:
             import hailo_platform  # type: ignore
-        except ImportError as exc:
-            raise RuntimeError(
-                "hailo_platform is not available. Install HailoRT Python bindings."
-            ) from exc
+        except ImportError:
+            self._runtime = "mock"
+            LOG.warning(
+                "hailo_platform not available, using MOCK. Install HailoRT for real inference."
+            )
+            return
 
         self._runtime = hailo_platform
         LOG.info("Hailo runtime initialized with HEF: %s", self.hef_path)
